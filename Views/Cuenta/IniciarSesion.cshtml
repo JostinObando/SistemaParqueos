@@ -1,0 +1,47 @@
+@{
+    var registro = ViewData["Title"]?.ToString() == "Registrarse";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h2>@ViewData["Title"]</h2>
+
+                <p class="text-muted">
+                    @if (registro)
+                    {
+                        <span>Cree su cuenta utilizando su cuenta de Google. Los usuarios nuevos reciben el perfil Read-only.</span>
+                    }
+                    else
+                    {
+                        <span>Ingrese al sistema utilizando su cuenta de Google.</span>
+                    }
+                </p>
+
+                <form asp-action="Google"
+                      asp-route-returnUrl="@ViewData["ReturnUrl"]"
+                      method="post">
+                    <button type="submit" class="btn btn-primary w-100">
+                        @(registro ? "Registrarse con Google" : "Iniciar sesión con Google")
+                    </button>
+                </form>
+
+                <p class="text-muted mt-3 mb-0">
+                    @if (registro)
+                    {
+                        <span>¿Ya tiene una cuenta?</span>
+                        <a asp-action="IniciarSesion">Iniciar sesión</a>
+                    }
+                    else
+                    {
+                        <span>¿No tiene una cuenta?</span>
+                        <a asp-action="Registrarse">Registrarse</a>
+                    }
+                </p>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SistemaParqueos.Models.Entidades;
 using SistemaParqueos.Repositories.Interfaces;
+using SistemaParqueos.Models.Personalizados;
 
 namespace SistemaParqueos.Controllers;
 
@@ -124,6 +126,7 @@ public class ParqueosApiController : ControllerBase
         });
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     // POST: api/parqueos
     [HttpPost]
     public async Task<IActionResult> Crear(
@@ -162,6 +165,7 @@ public class ParqueosApiController : ControllerBase
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     // PUT: api/parqueos/1
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(
@@ -201,6 +205,7 @@ public class ParqueosApiController : ControllerBase
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     // DELETE: api/parqueos/1
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id)

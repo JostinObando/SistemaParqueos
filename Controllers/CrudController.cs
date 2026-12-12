@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using SistemaParqueos.Models.Entidades;
 using SistemaParqueos.Repositories.Interfaces;
+using SistemaParqueos.Models.Personalizados;
 
 namespace SistemaParqueos.Controllers;
 
@@ -24,6 +26,7 @@ public class CrudController : ControllerBase
         _ingresos = ingresos;
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPost("automoviles")]
     public Task<IActionResult> CrearAutomovil(AutomovilEntrada datos) =>
         Ejecutar(async () =>
@@ -40,6 +43,7 @@ public class CrudController : ControllerBase
             return Created($"/consultas/automoviles/{id}", new { Id = id });
         });
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPut("automoviles/{id:int}")]
     public Task<IActionResult> ActualizarAutomovil(
         int id, AutomovilEntrada datos) =>
@@ -58,11 +62,13 @@ public class CrudController : ControllerBase
             return actualizado ? NoContent() : NotFound();
         });
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpDelete("automoviles/{id:int}")]
     public Task<IActionResult> EliminarAutomovil(int id) =>
         Ejecutar(async () =>
             await _autos.EliminarAsync(id) ? NoContent() : NotFound());
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPost("parqueos")]
     public Task<IActionResult> CrearParqueo(ParqueoEntrada datos) =>
         Ejecutar(async () =>
@@ -78,6 +84,7 @@ public class CrudController : ControllerBase
             return Created($"/consultas/parqueos/{id}", new { Id = id });
         });
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPut("parqueos/{id:int}")]
     public Task<IActionResult> ActualizarParqueo(
         int id, ParqueoEntrada datos) =>
@@ -95,11 +102,13 @@ public class CrudController : ControllerBase
             return actualizado ? NoContent() : NotFound();
         });
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpDelete("parqueos/{id:int}")]
     public Task<IActionResult> EliminarParqueo(int id) =>
         Ejecutar(async () =>
             await _parqueos.EliminarAsync(id) ? NoContent() : NotFound());
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     [HttpPost("ingresos")]
     public Task<IActionResult> CrearIngreso(IngresoEntrada datos) =>
         Ejecutar(async () =>
@@ -117,6 +126,7 @@ public class CrudController : ControllerBase
                 new { Consecutivo = id });
         });
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     [HttpPut("ingresos/{id:int}")]
     public Task<IActionResult> ActualizarIngreso(
         int id, IngresoEntrada datos) =>
@@ -135,6 +145,7 @@ public class CrudController : ControllerBase
             return actualizado ? NoContent() : NotFound();
         });
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     [HttpDelete("ingresos/{id:int}")]
     public Task<IActionResult> EliminarIngreso(int id) =>
         Ejecutar(async () =>

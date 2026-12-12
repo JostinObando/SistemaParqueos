@@ -1,7 +1,9 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaParqueos.Models.Formularios;
+using SistemaParqueos.Models.Personalizados;
 
 namespace SistemaParqueos.Controllers;
 
@@ -20,6 +22,7 @@ public class AutomovilesMantenimientoController : Controller
         var cliente = _clientes.CreateClient();
         cliente.BaseAddress = new Uri(
             $"{Request.Scheme}://{Request.Host}/");
+        cliente.DefaultRequestHeaders.TryAddWithoutValidation("Cookie", Request.Headers.Cookie.ToString());
         return cliente;
     }
 
@@ -65,6 +68,7 @@ public class AutomovilesMantenimientoController : Controller
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpGet]
     public IActionResult Crear()
     {
@@ -90,6 +94,7 @@ public class AutomovilesMantenimientoController : Controller
         return modelo == null ? NotFound() : View(modelo);
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpGet]
     public async Task<IActionResult> Editar(int id)
     {
@@ -110,6 +115,7 @@ public class AutomovilesMantenimientoController : Controller
             : View("Formulario", modelo);
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Guardar(
@@ -163,6 +169,7 @@ public class AutomovilesMantenimientoController : Controller
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)

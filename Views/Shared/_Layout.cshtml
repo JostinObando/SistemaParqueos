@@ -96,7 +96,55 @@
                             </a>
                         </li>
 
+                        @if ((await Autorizacion.AuthorizeAsync(User, PoliticasSistema.Administrador)).Succeeded)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Usuarios"
+                                   asp-action="Index">
+                                    Usuarios
+                                </a>
+                            </li>
+                        }
+
                     </ul>
+
+                    <div class="d-flex align-items-center ms-lg-3">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="nav-link text-white text-nowrap me-2"
+                               asp-controller="Cuenta"
+                               asp-action="Perfil">
+                                @User.Identity.Name
+                                (@string.Join(", ", User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(x => x.Value)))
+                            </a>
+
+                            <form asp-controller="Cuenta"
+                                  asp-action="CerrarSesion"
+                                  method="post"
+                                  class="mb-0">
+                                <button type="submit" class="btn btn-outline-light btn-sm text-nowrap">
+                                    Cerrar sesión
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-white-50 text-nowrap me-2">Invitado</span>
+
+                            <a class="btn btn-outline-light btn-sm text-nowrap me-2"
+                               asp-controller="Cuenta"
+                               asp-action="IniciarSesion">
+                                Iniciar sesión
+                            </a>
+
+                            <a class="btn btn-light btn-sm text-nowrap"
+                               asp-controller="Cuenta"
+                               asp-action="Registrarse">
+                                Registrarse
+                            </a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>

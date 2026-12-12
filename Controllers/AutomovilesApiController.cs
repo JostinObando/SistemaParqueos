@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using SistemaParqueos.Models.Entidades;
 using SistemaParqueos.Repositories.Interfaces;
+using SistemaParqueos.Models.Personalizados;
 
 namespace SistemaParqueos.Controllers;
 
@@ -106,6 +108,7 @@ public class AutomovilesApiController : ControllerBase
         });
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     // POST: api/automoviles
     [HttpPost]
     public async Task<IActionResult> Crear(
@@ -140,6 +143,7 @@ public class AutomovilesApiController : ControllerBase
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     // PUT: api/automoviles/1
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(
@@ -176,6 +180,7 @@ public class AutomovilesApiController : ControllerBase
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     // DELETE: api/automoviles/1
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id)

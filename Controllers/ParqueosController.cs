@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SistemaParqueos.Models.Entidades;
 using SistemaParqueos.Repositories.Interfaces;
+using SistemaParqueos.Models.Personalizados;
 
 namespace SistemaParqueos.Controllers;
 
@@ -27,12 +29,14 @@ public class ParqueosController : Controller
             provincia, nombre, precioMinimo, precioMaximo));
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpGet]
     public IActionResult Crear()
     {
         return View("Formulario", new PRQParqueos());
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpGet]
     public async Task<IActionResult> Editar(int id)
     {
@@ -43,6 +47,7 @@ public class ParqueosController : Controller
             : View("Formulario", entidad);
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Guardar(PRQParqueos modelo)
@@ -77,6 +82,7 @@ public class ParqueosController : Controller
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)

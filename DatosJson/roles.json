@@ -1,0 +1,14 @@
+﻿[
+    {
+        "Id":  1,
+        "Nombre":  "Read-only"
+    },
+    {
+        "Id":  2,
+        "Nombre":  "Cajero"
+    },
+    {
+        "Id":  3,
+        "Nombre":  "Administrador"
+    }
+]

@@ -1,0 +1,34 @@
+@model SistemaParqueos.Models.Entidades.PRQUsuarios
+
+@{
+    ViewData["Title"] = "Mi perfil";
+    var roles = (List<string>)ViewData["Roles"]!;
+}
+
+<h2>Mi perfil</h2>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">@TempData["Mensaje"]</div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Nombre</dt>
+            <dd class="col-sm-9">@Model.Nombre</dd>
+
+            <dt class="col-sm-3">Correo</dt>
+            <dd class="col-sm-9">@Model.Correo</dd>
+
+            <dt class="col-sm-3">Proveedor</dt>
+            <dd class="col-sm-9">@Model.Proveedor</dd>
+
+            <dt class="col-sm-3">Perfil</dt>
+            <dd class="col-sm-9">@string.Join(", ", roles)</dd>
+
+            <dt class="col-sm-3">Fecha de registro</dt>
+            <dd class="col-sm-9">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+        </dl>
+    </div>
+</div>

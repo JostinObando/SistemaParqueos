@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SistemaParqueos.Models.Entidades;
 using SistemaParqueos.Repositories.Interfaces;
+using SistemaParqueos.Models.Personalizados;
 
 namespace SistemaParqueos.Controllers;
 
@@ -28,12 +30,14 @@ public class AutomovilesController : Controller
             color, anioInicio, anioFin, fabricante, tipo));
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpGet]
     public IActionResult Crear()
     {
         return View("Formulario", new PRQAutomoviles());
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpGet]
     public async Task<IActionResult> Editar(int id)
     {
@@ -44,6 +48,7 @@ public class AutomovilesController : Controller
             : View("Formulario", entidad);
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Guardar(PRQAutomoviles modelo)
@@ -80,6 +85,7 @@ public class AutomovilesController : Controller
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Administrador)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)

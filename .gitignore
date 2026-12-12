@@ -483,3 +483,7 @@ $RECYCLE.BIN/
 
 # Respaldos locales
 *.respaldo
+
+# Usuarios registrados en modo JSON
+DatosJson/usuarios.json
+DatosJson/usuariosroles.json

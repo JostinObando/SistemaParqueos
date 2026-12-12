@@ -18,6 +18,12 @@ public partial class ParqueosContext : DbContext
 
     public virtual DbSet<PRQParqueos> PRQParqueos { get; set; }
 
+    public virtual DbSet<PRQRoles> PRQRoles { get; set; }
+
+    public virtual DbSet<PRQUsuarios> PRQUsuarios { get; set; }
+
+    public virtual DbSet<PRQUsuariosRoles> PRQUsuariosRoles { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
@@ -69,6 +75,48 @@ public partial class ParqueosContext : DbContext
             entity.Property(e => e.Nombre).HasMaxLength(150);
             entity.Property(e => e.PrecioPorHora).HasPrecision(10, 2);
             entity.Property(e => e.Provincia).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<PRQRoles>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRQRoles_pkey");
+
+            entity.ToTable("PRQRoles", "user_09");
+
+            entity.HasIndex(e => e.Nombre, "UQ_PRQRoles_Nombre").IsUnique();
+
+            entity.Property(e => e.Nombre).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<PRQUsuarios>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRQUsuarios_pkey");
+
+            entity.ToTable("PRQUsuarios", "user_09");
+
+            entity.HasIndex(e => new { e.Proveedor, e.IdentificadorExterno }, "UQ_PRQUsuarios_Proveedor").IsUnique();
+
+            entity.Property(e => e.Proveedor).HasMaxLength(50);
+            entity.Property(e => e.IdentificadorExterno).HasMaxLength(200);
+            entity.Property(e => e.Correo).HasMaxLength(200);
+            entity.Property(e => e.Nombre).HasMaxLength(150);
+            entity.Property(e => e.FechaRegistro).HasColumnType("timestamp without time zone");
+        });
+
+        modelBuilder.Entity<PRQUsuariosRoles>(entity =>
+        {
+            entity.HasKey(e => new { e.IdUsuario, e.IdRol }).HasName("PRQUsuariosRoles_pkey");
+
+            entity.ToTable("PRQUsuariosRoles", "user_09");
+
+            entity.HasOne(d => d.IdUsuarioNavigation).WithMany(p => p.PRQUsuariosRoles)
+                .HasForeignKey(d => d.IdUsuario)
+                .HasConstraintName("PRQUsuariosRoles_IdUsuario_fkey");
+
+            entity.HasOne(d => d.IdRolNavigation).WithMany(p => p.PRQUsuariosRoles)
+                .HasForeignKey(d => d.IdRol)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("PRQUsuariosRoles_IdRol_fkey");
         });
 
         OnModelCreatingPartial(modelBuilder);

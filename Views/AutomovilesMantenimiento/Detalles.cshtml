@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Detalle del automóvil";
+    var puedeEditar = (await Autorizacion.AuthorizeAsync(User, PoliticasSistema.Administrador)).Succeeded;
 }
 
 <h2 class="mb-4">Detalle del automóvil</h2>
@@ -26,8 +27,11 @@
         </dl>
 
         <div class="d-flex gap-2">
-            <a asp-action="Editar" asp-route-id="@Model.Id"
-               class="btn btn-primary">Editar</a>
+            @if (puedeEditar)
+            {
+                <a asp-action="Editar" asp-route-id="@Model.Id"
+                   class="btn btn-primary">Editar</a>
+            }
             <a asp-action="Index"
                class="btn btn-outline-secondary">Volver</a>
         </div>

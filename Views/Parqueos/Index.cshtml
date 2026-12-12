@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Parqueos";
+    var puedeEditar = (await Autorizacion.AuthorizeAsync(User, PoliticasSistema.Administrador)).Succeeded;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -10,9 +11,12 @@
         <p class="text-muted">Ubicación y tarifas por hora</p>
     </div>
 
-    <a asp-action="Crear" class="btn btn-primary">
-        Nuevo parqueo
-    </a>
+    @if (puedeEditar)
+    {
+        <a asp-action="Crear" class="btn btn-primary">
+            Nuevo parqueo
+        </a>
+    }
 </div>
 
 @if (TempData["Exito"] != null)
@@ -92,20 +96,23 @@
                             <td>₡@parqueo.PrecioPorHora.ToString("N2")</td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    <a asp-action="Editar"
-                                       asp-route-id="@parqueo.Id"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Editar
-                                    </a>
+                                    @if (puedeEditar)
+                                    {
+                                        <a asp-action="Editar"
+                                           asp-route-id="@parqueo.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Editar
+                                        </a>
 
-                                    <form asp-action="Eliminar"
-                                          asp-route-id="@parqueo.Id"
-                                          method="post"
-                                          onsubmit="return confirm('¿Eliminar este parqueo?');">
-                                        <button class="btn btn-sm btn-outline-danger">
-                                            Eliminar
-                                        </button>
-                                    </form>
+                                        <form asp-action="Eliminar"
+                                              asp-route-id="@parqueo.Id"
+                                              method="post"
+                                              onsubmit="return confirm('¿Eliminar este parqueo?');">
+                                            <button class="btn btn-sm btn-outline-danger">
+                                                Eliminar
+                                            </button>
+                                        </form>
+                                    }
                                 </div>
                             </td>
                         </tr>

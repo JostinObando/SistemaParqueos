@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SistemaParqueos.Models.Entidades;
 using SistemaParqueos.Models.Formularios;
 using SistemaParqueos.Repositories.Interfaces;
+using SistemaParqueos.Models.Personalizados;
 
 namespace SistemaParqueos.Controllers;
 
@@ -33,6 +35,7 @@ public class IngresosController : Controller
             .ToList());
     }
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     [HttpGet]
     public async Task<IActionResult> Crear()
     {
@@ -40,6 +43,7 @@ public class IngresosController : Controller
         return View("Formulario", new IngresoFormulario());
     }
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     [HttpGet]
     public async Task<IActionResult> Editar(int id)
     {
@@ -60,6 +64,7 @@ public class IngresosController : Controller
         });
     }
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Guardar(IngresoFormulario modelo)
@@ -114,6 +119,7 @@ public class IngresosController : Controller
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)

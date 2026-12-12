@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using SistemaParqueos.Hubs;
 using SistemaParqueos.Models.Entidades;
 using SistemaParqueos.Repositories.Interfaces;
+using SistemaParqueos.Models.Personalizados;
 
 namespace SistemaParqueos.Controllers;
 
@@ -160,6 +162,7 @@ public class IngresosApiController : ControllerBase
         });
     }
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     // POST: api/ingresos
     [HttpPost]
     public async Task<IActionResult> Crear(
@@ -201,6 +204,7 @@ public class IngresosApiController : ControllerBase
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     // PUT: api/ingresos/1
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(
@@ -246,6 +250,7 @@ public class IngresosApiController : ControllerBase
         }
     }
 
+    [Authorize(Policy = PoliticasSistema.Cajero)]
     // DELETE: api/ingresos/1
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id)

@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Ingresos";
+    var puedeEditar = (await Autorizacion.AuthorizeAsync(User, PoliticasSistema.Cajero)).Succeeded;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -12,9 +13,12 @@
         </p>
     </div>
 
-    <a asp-action="Crear" class="btn btn-primary">
-        Registrar ingreso
-    </a>
+    @if (puedeEditar)
+    {
+        <a asp-action="Crear" class="btn btn-primary">
+            Registrar ingreso
+        </a>
+    }
 </div>
 
 @if (TempData["Exito"] != null)
@@ -73,20 +77,23 @@
 
                             <td>
                                 <div class="d-flex gap-2">
-                                    <a asp-action="Editar"
-                                       asp-route-id="@item.Consecutivo"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Editar
-                                    </a>
+                                    @if (puedeEditar)
+                                    {
+                                        <a asp-action="Editar"
+                                           asp-route-id="@item.Consecutivo"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Editar
+                                        </a>
 
-                                    <form asp-action="Eliminar"
-                                          asp-route-id="@item.Consecutivo"
-                                          method="post"
-                                          onsubmit="return confirm('¿Eliminar este ingreso?');">
-                                        <button class="btn btn-sm btn-outline-danger">
-                                            Eliminar
-                                        </button>
-                                    </form>
+                                        <form asp-action="Eliminar"
+                                              asp-route-id="@item.Consecutivo"
+                                              method="post"
+                                              onsubmit="return confirm('¿Eliminar este ingreso?');">
+                                            <button class="btn btn-sm btn-outline-danger">
+                                                Eliminar
+                                            </button>
+                                        </form>
+                                    }
                                 </div>
                             </td>
                         </tr>
