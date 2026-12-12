@@ -103,7 +103,8 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() ||
+    app.Configuration.GetValue<bool>("HabilitarSwagger"))
 {
     app.UseSwagger();
     app.UseSwaggerUI();
