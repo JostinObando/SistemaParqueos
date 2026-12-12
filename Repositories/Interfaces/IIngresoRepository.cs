@@ -1,4 +1,5 @@
 ﻿using SistemaParqueos.Models.Entidades;
+using SistemaParqueos.Models.Personalizados;
 
 namespace SistemaParqueos.Repositories.Interfaces;
 
@@ -18,6 +19,12 @@ public interface IIngresoRepository
         string provincia,
         DateTime fechaInicio,
         DateTime fechaFin
+    );
+
+    Task<List<EstadisticaHora>> ConsultarEstadisticasAsync(
+        int idParqueo,
+        DateTime fecha,
+        bool entradas
     );
 
     Task<int> CrearAsync(PRQIngresos entidad);

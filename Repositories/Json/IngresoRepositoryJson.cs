@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using SistemaParqueos.Models.Entidades;
+using SistemaParqueos.Models.Personalizados;
 using SistemaParqueos.Repositories.Interfaces;
 
 namespace SistemaParqueos.Repositories.Json;
@@ -95,6 +96,63 @@ public partial class IngresoRepositoryJson : IIngresoRepository
         await CompletarPreciosAsync(resultado);
 
         return resultado;
+    }
+
+    public async Task<List<EstadisticaHora>> ConsultarEstadisticasAsync(
+        int idParqueo, DateTime fecha, bool entradas)
+    {
+        var inicio = fecha.Date;
+        var fin = inicio.AddDays(1);
+
+        var ingresos = await ObtenerIngresosAsync();
+
+        var registros = ingresos
+            .Where(x =>
+                x.IdParqueo == idParqueo &&
+                x.IdAutomovilNavigation != null)
+            .Select(x => new
+            {
+                FechaHora = entradas
+                    ? (DateTime?)x.FechaHoraEntrada
+                    : x.FechaHoraSalida,
+                x.IdAutomovilNavigation.Tipo
+            })
+            .Where(x =>
+                x.FechaHora.HasValue &&
+                x.FechaHora.Value >= inicio &&
+                x.FechaHora.Value < fin)
+            .Select(x => (x.FechaHora!.Value.Hour, x.Tipo))
+            .ToList();
+
+        return AgruparPorHora(registros);
+    }
+
+    private static List<EstadisticaHora> AgruparPorHora(
+        List<(int Hora, string Tipo)> registros)
+    {
+        return Enumerable.Range(0, 24)
+            .Select(hora =>
+            {
+                var grupo = registros
+                    .Where(x => x.Hora == hora)
+                    .ToList();
+
+                var sedan = grupo.Count(x => x.Tipo.Equals(
+                    "Sedan", StringComparison.OrdinalIgnoreCase));
+
+                var cuatroPorCuatro = grupo.Count(x => x.Tipo.Equals(
+                    "4x4", StringComparison.OrdinalIgnoreCase));
+
+                return new EstadisticaHora
+                {
+                    Hora = hora,
+                    Total = grupo.Count,
+                    Sedan = sedan,
+                    CuatroPorCuatro = cuatroPorCuatro,
+                    Otros = grupo.Count - sedan - cuatroPorCuatro
+                };
+            })
+            .ToList();
     }
 
     private async Task CompletarPreciosAsync(List<PRQIngresos> ingresos)
