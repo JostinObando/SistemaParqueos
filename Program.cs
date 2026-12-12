@@ -6,6 +6,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddSignalR();
 
 // Registrar repositorios PRQ
 builder.Services.AddDbContext<SistemaParqueos.Data.ParqueosContext>(
@@ -71,6 +72,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapHub<SistemaParqueos.Hubs.EstadisticasHub>("/hubs/estadisticas");
 
 
 app.Run();

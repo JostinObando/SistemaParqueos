@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using SistemaParqueos.Hubs;
 using SistemaParqueos.Models.Entidades;
 using SistemaParqueos.Repositories.Interfaces;
 
@@ -12,15 +14,18 @@ public class IngresosApiController : ControllerBase
     private readonly IIngresoRepository _ingresos;
     private readonly IAutomovilRepository _automoviles;
     private readonly IParqueoRepository _parqueos;
+    private readonly IHubContext<EstadisticasHub> _hub;
 
     public IngresosApiController(
         IIngresoRepository ingresos,
         IAutomovilRepository automoviles,
-        IParqueoRepository parqueos)
+        IParqueoRepository parqueos,
+        IHubContext<EstadisticasHub> hub)
     {
         _ingresos = ingresos;
         _automoviles = automoviles;
         _parqueos = parqueos;
+        _hub = hub;
     }
 
     // GET: api/ingresos
@@ -175,6 +180,8 @@ public class IngresosApiController : ControllerBase
                 FechaHoraSalida = datos.FechaHoraSalida
             });
 
+            await NotificarEstadisticas(datos.IdParqueo);
+
             return CreatedAtAction(
                 nameof(ObtenerPorId),
                 new { id },
@@ -217,12 +224,17 @@ public class IngresosApiController : ControllerBase
                     FechaHoraSalida = datos.FechaHoraSalida
                 });
 
-            return actualizado
-                ? NoContent()
-                : NotFound(new
+            if (!actualizado)
+            {
+                return NotFound(new
                 {
                     mensaje = "Ingreso no encontrado."
                 });
+            }
+
+            await NotificarEstadisticas(datos.IdParqueo);
+
+            return NoContent();
         }
         catch (Exception ex) when (
             ex is DbUpdateException or InvalidOperationException)
@@ -287,6 +299,12 @@ public class IngresosApiController : ControllerBase
         }
 
         return null;
+    }
+
+    private async Task NotificarEstadisticas(int idParqueo)
+    {
+        await _hub.Clients.All.SendAsync(
+            "EstadisticasActualizadas", idParqueo);
     }
 
     private static object Proyectar(PRQIngresos ingreso) => new
