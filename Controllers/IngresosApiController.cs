@@ -100,6 +100,37 @@ public class IngresosApiController : ControllerBase
         return Ok(datos.Select(Proyectar));
     }
 
+    // GET: api/ingresos/estadisticas
+    [HttpGet("estadisticas")]
+    public async Task<IActionResult> ConsultarEstadisticas(
+        int idParqueo,
+        DateTime fecha,
+        bool entradas = true)
+    {
+        if (idParqueo <= 0 || fecha == default)
+        {
+            return BadRequest(new
+            {
+                mensaje = "Los parametros de consulta no son validos."
+            });
+        }
+
+        var parqueo = await _parqueos.ObtenerPorIdAsync(idParqueo);
+
+        if (parqueo == null)
+        {
+            return NotFound(new
+            {
+                mensaje = "Parqueo no encontrado."
+            });
+        }
+
+        var datos = await _ingresos.ConsultarEstadisticasAsync(
+            idParqueo, fecha, entradas);
+
+        return Ok(datos);
+    }
+
     // GET: api/ingresos/precio/1
     [HttpGet("precio/{idParqueo:int}")]
     public async Task<IActionResult> ObtenerPrecioPorHoraPorParqueo(
